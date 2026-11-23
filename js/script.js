@@ -465,6 +465,64 @@ const isMobileView = () => window.matchMedia('(max-width: 768px)').matches;
     });
   }
 
+  let visitorHost = 'Scanning hardware...';
+
+  async function detectVisitorHost() {
+    const ua = navigator.userAgent;
+    let device = '';
+
+    // 1. Intip model spesifik (ampuh di Chrome Android)
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      try {
+        const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+        if (hints.model) {
+          device = hints.model;
+        } else if (hints.platform) {
+          device = `${hints.platform} Workstation`;
+        }
+      } catch (e) {}
+    }
+
+    // 2. Fallback buat Firefox, Safari, & iOS
+    if (!device) {
+      if (/iPhone/i.test(ua)) device = 'Apple iPhone';
+      else if (/iPad/i.test(ua)) device = 'Apple iPad';
+      else if (/Android/i.test(ua)) {
+        const match = ua.match(/Android\s[\d.]+;\s([^;)]+)/i);
+        device = match && match[1] ? match[1].trim() : 'Android Device';
+      } else if (/Windows/i.test(ua)) device = 'Windows PC';
+      else if (/Macintosh|Mac OS X/i.test(ua)) device = 'Apple Mac';
+      else if (/Linux/i.test(ua)) device = 'Linux Machine';
+      else device = 'Unknown Host';
+    }
+
+    // 3. Intip GPU lewat WebGL biar makin akurat
+    let gpu = '';
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      const debugInfo = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      if (debugInfo) {
+        const rawGpu = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '';
+        const angleMatch = rawGpu.match(/ANGLE\s*\([^,]+,\s*([^,(]+)/i);
+        gpu = angleMatch ? angleMatch[1].trim() : rawGpu.replace(/\(.*\)/g, '').trim();
+      }
+    } catch (e) {}
+
+    const cores = navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency} Threads` : '';
+    const specs = [gpu, cores].filter(Boolean).join(' / ');
+
+    return specs ? `${device} (${specs})` : device;
+  }
+
+  // Jalankan deteksi langsung saat halaman dimuat
+  detectVisitorHost().then((result) => {
+    visitorHost = result;
+    document.querySelectorAll('.nf-host').forEach((el) => {
+      el.textContent = result;
+    });
+  });
+  
   // Custom Neofetch HTML + Terminal Commands
   const neofetchHTML = `
     <div class="nf-box">
@@ -496,8 +554,8 @@ const isMobileView = () => window.matchMedia('(max-width: 768px)').matches;
       <ul class="nf-info">
         <li><strong>zax@azhkrt</strong></li>
         <li>-------------------</li>
-        <li><strong>OS:</strong> Windows 11 LTSC</li>
-        <li><strong>Host:</strong> ASUS TUF A15 (Ryzen 5 / RTX 4050)</li>
+        <li><strong>OS:</strong> ZmOS 1.0.2.f</li>
+      <li><strong>Host:</strong> <span class="nf-host">${visitorHost}</span></li>        
         <li><strong>Environment:</strong> Deadland</li>
         <li><strong>Shell:</strong> azhkrt-zsh 2.0</li>
         <li><strong>Theme:</strong> Cathryzel</li>
