@@ -23,9 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const contentData = {
     myself: `<h3>About Myself</h3><p>A vocational graduate in Computer and Network Engineering who spends daily life in IT support, network infrastructure, and web tinkering. More on terminal below type "whoami"</p>`,
-    hobbies: `<h3>My Hobbies</h3><p>Building web projects, reading visual novels & manga, listening to maidcore/alt-rock, and playing simulation games.</p>`,
-    facts: `<h3>Setup & Trivia</h3><p>Daily driver Windows LTSC, a fan of wired IEM audio, and always looking for ways to make interfaces look clean yet distinctive.</p>`,
-    aesthetics: `<h3>My Aesthetics</h3><p>Monochrome glassmorphism, early-2000s visual novel atmosphere, shoegaze / digicore soundscapes, and clean dark interfaces.</p>`
+    hobbies: `<h3>My Hobbies</h3><p>Building web projects, Tuning my own Scooter, Trying new Linux Distros, and playing simulation games.</p>`,
+    facts: `<h3>Setup & Trivia</h3><p>Single, Using Tanchjim Bunny, Underground Hip-Hop Lover (plattmade and Xannaholik my goat), has premium Spotify, and i am Muslim btw.</p>`,
+    aesthetics: `<h3>My Aesthetics</h3><p>early-2000s visual novel atmosphere, underground aesthetics, and clean dark interfaces.</p>`
   };
 
 const isMobileView = () => window.matchMedia('(max-width: 768px)').matches;
